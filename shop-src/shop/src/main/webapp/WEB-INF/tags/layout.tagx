@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Общий макет всех страниц: шапка с меню, флеш-сообщение, содержимое страницы. -->
+<jsp:root xmlns:jsp="http://java.sun.com/JSP/Page"
+          xmlns:c="jakarta.tags.core"
+          xmlns:t="urn:jsptagdir:/WEB-INF/tags"
+          version="2.0">
+    <jsp:directive.tag pageEncoding="UTF-8" body-content="scriptless"/>
+    <jsp:directive.attribute name="title" required="true"/>
+
+    <c:set var="ctx" value="${pageContext.request.contextPath}" scope="request"/>
+    <jsp:text><![CDATA[<!DOCTYPE html>]]></jsp:text>
+    <html lang="ru">
+    <head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title>${title} — ТехноМаркет</title>
+        <link rel="stylesheet" href="${ctx}/static/style.css"/>
+    </head>
+    <body>
+    <header class="topbar">
+        <div class="wrap topbar-inner">
+            <a class="logo" href="${ctx}/">ТехноМаркет</a>
+            <nav class="nav">
+                <a href="${ctx}/">Каталог</a>
+                <c:choose>
+                    <c:when test="${empty me}">
+                        <a href="${ctx}/login">Войти</a>
+                        <a class="btn btn-small" href="${ctx}/register">Регистрация</a>
+                    </c:when>
+                    <c:when test="${me.admin}">
+                        <a href="${ctx}/admin/products">Товары</a>
+                        <a href="${ctx}/admin/orders">Заказы</a>
+                        <a href="${ctx}/admin/users">Пользователи</a>
+                        <span class="who">Администратор <c:out value="${me.username}"/></span>
+                    </c:when>
+                    <c:otherwise>
+                        <a href="${ctx}/orders">Мои заказы</a>
+                        <a href="${ctx}/wallet" class="wallet-link">Кошелёк: <b><t:money value="${me.balance}"/></b></a>
+                        <a href="${ctx}/cart" class="cart-link">Корзина <span class="badge">${cartCount}</span></a>
+                        <span class="who"><c:out value="${me.username}"/></span>
+                    </c:otherwise>
+                </c:choose>
+                <c:if test="${not empty me}">
+                    <form method="post" action="${ctx}/logout" class="inline">
+                        <input type="hidden" name="csrf" value="${sessionScope.csrf}"/>
+                        <button type="submit" class="link">Выйти</button>
+                    </form>
+                </c:if>
+            </nav>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <c:if test="${not empty sessionScope.flash}">
+            <div class="flash flash-${sessionScope.flashType}"><c:out value="${sessionScope.flash}"/></div>
+            <c:remove var="flash" scope="session"/>
+            <c:remove var="flashType" scope="session"/>
+        </c:if>
+        <jsp:doBody/>
+    </main>
+
+    <footer class="wrap footer">ТехноМаркет · Jakarta EE + GlassFish + Oracle AI Database</footer>
+    </body>
+    </html>
+</jsp:root>

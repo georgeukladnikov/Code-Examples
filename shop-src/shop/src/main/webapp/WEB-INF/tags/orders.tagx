@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Список заказов с позициями. -->
+<jsp:root xmlns:jsp="http://java.sun.com/JSP/Page"
+          xmlns:c="jakarta.tags.core"
+          xmlns:fmt="jakarta.tags.fmt"
+          xmlns:t="urn:jsptagdir:/WEB-INF/tags"
+          version="2.0">
+    <jsp:directive.tag pageEncoding="UTF-8" body-content="empty"/>
+    <jsp:directive.attribute name="orders" required="true" type="java.util.List"/>
+    <jsp:directive.attribute name="showUser" type="java.lang.Boolean"/>
+
+    <c:forEach var="o" items="${orders}">
+        <div class="panel order">
+            <div class="order-head">
+                <b>Заказ №${o.id}</b>
+                <span class="muted"><fmt:formatDate value="${o.createdAt}" pattern="dd.MM.yyyy HH:mm"/></span>
+                <c:if test="${showUser}">
+                    <span class="tag">покупатель: <c:out value="${o.username}"/></span>
+                </c:if>
+                <b class="order-total"><t:money value="${o.total}"/></b>
+            </div>
+            <table class="table compact">
+                <tbody>
+                <c:forEach var="it" items="${o.items}">
+                    <tr>
+                        <td><c:out value="${it.productName}"/></td>
+                        <td>${it.quantity} шт. × <t:money value="${it.price}"/></td>
+                        <td class="right"><t:money value="${it.subtotal}"/></td>
+                    </tr>
+                </c:forEach>
+                </tbody>
+            </table>
+        </div>
+    </c:forEach>
+</jsp:root>

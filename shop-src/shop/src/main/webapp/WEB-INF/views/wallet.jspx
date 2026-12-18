@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jsp:root xmlns:jsp="http://java.sun.com/JSP/Page"
+          xmlns:c="jakarta.tags.core"
+          xmlns:fmt="jakarta.tags.fmt"
+          xmlns:t="urn:jsptagdir:/WEB-INF/tags"
+          version="2.1">
+    <jsp:directive.page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"/>
+    <t:layout title="Кошелёк">
+        <h1>Кошелёк</h1>
+        <div class="panel">
+            <div class="balance-label">Текущий баланс</div>
+            <div class="balance"><t:money value="${me.balance}"/></div>
+        </div>
+
+        <div class="panel">
+            <h2>Пополнить баланс</h2>
+            <p class="muted">Тестовый режим: оплата не проводится, деньги зачисляются сразу.</p>
+            <div class="presets">
+                <c:forEach var="a" items="${presets}">
+                    <form method="post" action="${ctx}/wallet" class="inline">
+                        <input type="hidden" name="csrf" value="${sessionScope.csrf}"/>
+                        <input type="hidden" name="amount" value="${a}"/>
+                        <button type="submit" class="btn btn-ghost preset">+<fmt:formatNumber value="${a}"/>&#160;₽</button>
+                    </form>
+                </c:forEach>
+            </div>
+            <form method="post" action="${ctx}/wallet" class="search custom-amount">
+                <input type="hidden" name="csrf" value="${sessionScope.csrf}"/>
+                <input type="number" name="amount" min="0.01" max="1000000" step="0.01"
+                       placeholder="Другая сумма, ₽" required="required"/>
+                <button type="submit" class="btn">Пополнить</button>
+            </form>
+        </div>
+    </t:layout>
+</jsp:root>

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jsp:root xmlns:jsp="http://java.sun.com/JSP/Page"
+          xmlns:c="jakarta.tags.core"
+          xmlns:t="urn:jsptagdir:/WEB-INF/tags"
+          version="2.1">
+    <jsp:directive.page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"/>
+    <t:layout title="Корзина">
+        <h1>Корзина</h1>
+
+        <c:choose>
+            <c:when test="${empty items}">
+                <div class="panel">
+                    <p class="empty">Корзина пуста.</p>
+                    <a class="btn" href="${ctx}/">Перейти в каталог</a>
+                </div>
+            </c:when>
+            <c:otherwise>
+                <table class="table">
+                    <thead>
+                    <tr><th>Товар</th><th>Цена</th><th>Количество</th><th>Сумма</th><th>&#160;</th></tr>
+                    </thead>
+                    <tbody>
+                    <c:forEach var="it" items="${items}">
+                        <tr>
+                            <td>
+                                <b><c:out value="${it.product.name}"/></b>
+                                <c:if test="${not it.available}">
+                                    <div class="warn">
+                                        <c:choose>
+                                            <c:when test="${not it.product.active}">Товар снят с продажи</c:when>
+                                            <c:otherwise>На складе только ${it.product.stock} шт.</c:otherwise>
+                                        </c:choose>
+                                    </div>
+                                </c:if>
+                            </td>
+                            <td><t:money value="${it.product.price}"/></td>
+                            <td>
+                                <form method="post" action="${ctx}/cart" class="inline qty-form">
+                                    <input type="hidden" name="csrf" value="${sessionScope.csrf}"/>
+                                    <input type="hidden" name="action" value="update"/>
+                                    <input type="hidden" name="productId" value="${it.product.id}"/>
+                                    <input type="number" name="qty" value="${it.quantity}" min="0"
+                                           max="${it.product.stock}" class="qty"/>
+                                    <button type="submit" class="btn btn-small btn-ghost">OK</button>
+                                </form>
+                            </td>
+                            <td><t:money value="${it.subtotal}"/></td>
+                            <td>
+                                <form method="post" action="${ctx}/cart" class="inline">
+                                    <input type="hidden" name="csrf" value="${sessionScope.csrf}"/>
+                                    <input type="hidden" name="action" value="remove"/>
+                                    <input type="hidden" name="productId" value="${it.product.id}"/>
+                                    <button type="submit" class="btn btn-small btn-danger">Убрать</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </c:forEach>
+                    </tbody>
+                </table>
+
+                <div class="summary">
+                    <div class="summary-row"><span>Итого:</span><b><t:money value="${total}"/></b></div>
+                    <div class="summary-row"><span>На балансе:</span><span><t:money value="${me.balance}"/></span></div>
+                    <c:if test="${enoughMoney}">
+                        <div class="summary-row muted"><span>Останется после покупки:</span>
+                            <span><t:money value="${me.balance - total}"/></span></div>
+                    </c:if>
+                    <c:if test="${not enoughMoney}">
+                        <div class="warn">Не хватает <t:money value="${total - me.balance}"/>.
+                            <a href="${ctx}/wallet">Пополнить кошелёк</a></div>
+                    </c:if>
+                    <div class="summary-actions">
+                        <form method="post" action="${ctx}/cart" class="inline">
+                            <input type="hidden" name="csrf" value="${sessionScope.csrf}"/>
+                            <input type="hidden" name="action" value="clear"/>
+                            <button type="submit" class="btn btn-ghost">Очистить корзину</button>
+                        </form>
+                        <form method="post" action="${ctx}/cart" class="inline">
+                            <input type="hidden" name="csrf" value="${sessionScope.csrf}"/>
+                            <input type="hidden" name="action" value="checkout"/>
+                            <c:choose>
+                                <c:when test="${enoughMoney and allAvailable}">
+                                    <button type="submit" class="btn btn-big">Купить всё</button>
+                                </c:when>
+                                <c:otherwise>
+                                    <button type="submit" class="btn btn-big" disabled="disabled">Купить всё</button>
+                                </c:otherwise>
+                            </c:choose>
+                        </form>
+                    </div>
+                </div>
+            </c:otherwise>
+        </c:choose>
+    </t:layout>
+</jsp:root>

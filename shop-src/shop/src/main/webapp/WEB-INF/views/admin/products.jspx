@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jsp:root xmlns:jsp="http://java.sun.com/JSP/Page"
+          xmlns:c="jakarta.tags.core"
+          xmlns:fn="jakarta.tags.functions"
+          xmlns:t="urn:jsptagdir:/WEB-INF/tags"
+          version="2.1">
+    <jsp:directive.page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"/>
+    <t:layout title="Управление товарами">
+        <div class="page-head">
+            <h1>Товары</h1>
+            <form method="get" action="${ctx}/admin/products" class="search">
+                <input type="search" name="q" value="${fn:escapeXml(q)}" placeholder="Поиск…"/>
+                <button type="submit" class="btn btn-ghost">Найти</button>
+            </form>
+            <a class="btn" href="${ctx}/admin/products/new">+ Добавить товар</a>
+        </div>
+
+        <table class="table">
+            <thead>
+            <tr><th>ID</th><th>Название</th><th>Цена</th><th>Остаток</th><th>Статус</th><th>&#160;</th></tr>
+            </thead>
+            <tbody>
+            <c:forEach var="p" items="${products}">
+                <tr>
+                    <td>${p.id}</td>
+                    <td>
+                        <b><c:out value="${p.name}"/></b>
+                        <div class="muted small"><c:out value="${p.description}"/></div>
+                    </td>
+                    <td class="nowrap"><t:money value="${p.price}"/></td>
+                    <td>${p.stock}</td>
+                    <td>
+                        <c:choose>
+                            <c:when test="${p.active}"><span class="tag tag-ok">в продаже</span></c:when>
+                            <c:otherwise><span class="tag">скрыт</span></c:otherwise>
+                        </c:choose>
+                    </td>
+                    <td class="nowrap">
+                        <a class="btn btn-small btn-ghost" href="${ctx}/admin/products/edit?id=${p.id}">Изменить</a>
+                        <form method="post" action="${ctx}/admin/products/delete" class="inline"
+                              onsubmit="return confirm('Удалить товар безвозвратно?');">
+                            <input type="hidden" name="csrf" value="${sessionScope.csrf}"/>
+                            <input type="hidden" name="id" value="${p.id}"/>
+                            <button type="submit" class="btn btn-small btn-danger">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+            </c:forEach>
+            <c:if test="${empty products}">
+                <tr><td colspan="6" class="empty">Товаров нет.</td></tr>
+            </c:if>
+            </tbody>
+        </table>
+    </t:layout>
+</jsp:root>

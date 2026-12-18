@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jsp:root xmlns:jsp="http://java.sun.com/JSP/Page"
+          xmlns:c="jakarta.tags.core"
+          xmlns:t="urn:jsptagdir:/WEB-INF/tags"
+          version="2.1">
+    <jsp:directive.page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"/>
+    <t:layout title="Пользователи">
+        <h1>Пользователи</h1>
+        <table class="table">
+            <thead>
+            <tr><th>ID</th><th>Имя</th><th>Роль</th><th>Баланс</th></tr>
+            </thead>
+            <tbody>
+            <c:forEach var="u" items="${users}">
+                <tr>
+                    <td>${u.id}</td>
+                    <td><c:out value="${u.username}"/></td>
+                    <td>
+                        <c:choose>
+                            <c:when test="${u.admin}"><span class="tag tag-ok">администратор</span></c:when>
+                            <c:otherwise><span class="tag">покупатель</span></c:otherwise>
+                        </c:choose>
+                    </td>
+                    <td><t:money value="${u.balance}"/></td>
+                </tr>
+            </c:forEach>
+            </tbody>
+        </table>
+    </t:layout>
+</jsp:root>

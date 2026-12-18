@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jsp:root xmlns:jsp="http://java.sun.com/JSP/Page"
+          xmlns:c="jakarta.tags.core"
+          xmlns:fn="jakarta.tags.functions"
+          xmlns:t="urn:jsptagdir:/WEB-INF/tags"
+          version="2.1">
+    <jsp:directive.page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"/>
+    <c:set var="isNew" value="${product.id eq 0}"/>
+    <t:layout title="${isNew ? 'Новый товар' : 'Редактирование товара'}">
+        <div class="panel narrow wide-ish">
+            <h1>
+                <c:choose>
+                    <c:when test="${isNew}">Новый товар</c:when>
+                    <c:otherwise>Товар №${product.id}</c:otherwise>
+                </c:choose>
+            </h1>
+            <c:if test="${not empty error}">
+                <div class="flash flash-error"><c:out value="${error}"/></div>
+            </c:if>
+            <form method="post" action="${ctx}/admin/products/save" class="form">
+                <input type="hidden" name="csrf" value="${sessionScope.csrf}"/>
+                <input type="hidden" name="id" value="${product.id}"/>
+                <label>Название *
+                    <input type="text" name="name" value="${fn:escapeXml(product.name)}" maxlength="200" required="required"/>
+                </label>
+                <label>Описание
+                    <textarea name="description" rows="4" maxlength="2000"><c:out value="${product.description}"/></textarea>
+                </label>
+                <div class="row">
+                    <label>Цена, ₽ *
+                        <input type="text" name="price" inputmode="decimal" required="required"
+                               value="${fn:escapeXml(empty error ? product.price : priceText)}"/>
+                    </label>
+                    <label>Остаток, шт. *
+                        <input type="number" name="stock" min="0" step="1" required="required"
+                               value="${fn:escapeXml(empty error ? product.stock : stockText)}"/>
+                    </label>
+                </div>
+                <label>Ссылка на картинку (необязательно)
+                    <input type="url" name="imageUrl" value="${fn:escapeXml(product.imageUrl)}" placeholder="https://…"/>
+                </label>
+                <label class="check">
+                    <c:choose>
+                        <c:when test="${product.active}">
+                            <input type="checkbox" name="active" value="1" checked="checked"/>
+                        </c:when>
+                        <c:otherwise>
+                            <input type="checkbox" name="active" value="1"/>
+                        </c:otherwise>
+                    </c:choose>
+                    <span>Показывать в каталоге</span>
+                </label>
+                <div class="form-actions">
+                    <a class="btn btn-ghost" href="${ctx}/admin/products">Отмена</a>
+                    <button type="submit" class="btn">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </t:layout>
+</jsp:root>

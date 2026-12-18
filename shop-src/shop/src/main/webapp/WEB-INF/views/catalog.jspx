@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jsp:root xmlns:jsp="http://java.sun.com/JSP/Page"
+          xmlns:c="jakarta.tags.core"
+          xmlns:fn="jakarta.tags.functions"
+          xmlns:t="urn:jsptagdir:/WEB-INF/tags"
+          version="2.1">
+    <jsp:directive.page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"/>
+    <t:layout title="Каталог">
+        <div class="page-head">
+            <h1>Каталог товаров</h1>
+            <form method="get" action="${ctx}/" class="search">
+                <input type="search" name="q" value="${fn:escapeXml(q)}" placeholder="Поиск товара…"/>
+                <button type="submit" class="btn">Найти</button>
+            </form>
+        </div>
+
+        <c:if test="${empty products}">
+            <p class="empty">Ничего не найдено.</p>
+        </c:if>
+
+        <div class="grid">
+            <c:forEach var="p" items="${products}">
+                <article class="card">
+                    <c:choose>
+                        <c:when test="${not empty p.imageUrl}">
+                            <img class="card-img" src="${fn:escapeXml(p.imageUrl)}" alt="${fn:escapeXml(p.name)}"/>
+                        </c:when>
+                        <c:otherwise>
+                            <div class="card-img ph"><c:out value="${fn:substring(p.name, 0, 1)}"/></div>
+                        </c:otherwise>
+                    </c:choose>
+                    <div class="card-body">
+                        <h3><c:out value="${p.name}"/></h3>
+                        <p class="muted"><c:out value="${p.description}"/></p>
+                        <div class="price"><t:money value="${p.price}"/></div>
+                        <c:choose>
+                            <c:when test="${p.stock gt 0}">
+                                <div class="stock">В наличии: ${p.stock} шт.</div>
+                            </c:when>
+                            <c:otherwise>
+                                <div class="stock out">Нет в наличии</div>
+                            </c:otherwise>
+                        </c:choose>
+                    </div>
+                    <div class="card-actions">
+                        <c:choose>
+                            <c:when test="${empty me}">
+                                <a class="btn btn-ghost" href="${ctx}/login">Войдите, чтобы купить</a>
+                            </c:when>
+                            <c:when test="${me.admin}">
+                                <a class="btn btn-ghost" href="${ctx}/admin/products/edit?id=${p.id}">Редактировать</a>
+                            </c:when>
+                            <c:when test="${p.stock gt 0}">
+                                <form method="post" action="${ctx}/cart" class="add-form">
+                                    <input type="hidden" name="csrf" value="${sessionScope.csrf}"/>
+                                    <input type="hidden" name="action" value="add"/>
+                                    <input type="hidden" name="productId" value="${p.id}"/>
+                                    <input type="hidden" name="from" value="/"/>
+                                    <input type="number" name="qty" value="1" min="1" max="${p.stock}" class="qty"/>
+                                    <button type="submit" class="btn">В корзину</button>
+                                </form>
+                            </c:when>
+                            <c:otherwise>
+                                <button type="button" class="btn" disabled="disabled">Нет в наличии</button>
+                            </c:otherwise>
+                        </c:choose>
+                    </div>
+                </article>
+            </c:forEach>
+        </div>
+    </t:layout>
+</jsp:root>

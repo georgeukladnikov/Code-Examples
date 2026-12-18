@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jsp:root xmlns:jsp="http://java.sun.com/JSP/Page"
+          xmlns:c="jakarta.tags.core"
+          xmlns:t="urn:jsptagdir:/WEB-INF/tags"
+          version="2.1">
+    <jsp:directive.page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"/>
+    <t:layout title="Все заказы">
+        <h1>Все заказы</h1>
+        <c:choose>
+            <c:when test="${empty orders}">
+                <div class="panel"><p class="empty">Заказов пока нет.</p></div>
+            </c:when>
+            <c:otherwise>
+                <t:orders orders="${orders}" showUser="true"/>
+            </c:otherwise>
+        </c:choose>
+    </t:layout>
+</jsp:root>

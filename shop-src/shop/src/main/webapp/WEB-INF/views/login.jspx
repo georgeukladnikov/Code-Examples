@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jsp:root xmlns:jsp="http://java.sun.com/JSP/Page"
+          xmlns:c="jakarta.tags.core"
+          xmlns:fn="jakarta.tags.functions"
+          xmlns:t="urn:jsptagdir:/WEB-INF/tags"
+          version="2.1">
+    <jsp:directive.page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"/>
+    <t:layout title="Вход">
+        <div class="panel narrow">
+            <h1>Вход</h1>
+            <c:if test="${not empty error}">
+                <div class="flash flash-error"><c:out value="${error}"/></div>
+            </c:if>
+            <form method="post" action="${ctx}/login" class="form">
+                <input type="hidden" name="csrf" value="${sessionScope.csrf}"/>
+                <label>Имя пользователя
+                    <input type="text" name="username" value="${fn:escapeXml(username)}" required="required" autofocus="autofocus"/>
+                </label>
+                <label>Пароль
+                    <input type="password" name="password" required="required"/>
+                </label>
+                <button type="submit" class="btn btn-wide">Войти</button>
+            </form>
+            <p class="muted">Нет аккаунта? <a href="${ctx}/register">Зарегистрируйтесь</a></p>
+            <p class="hint">Демо: администратор <b>admin / admin123</b>, покупатель <b>user / user123</b></p>
+        </div>
+    </t:layout>
+</jsp:root>

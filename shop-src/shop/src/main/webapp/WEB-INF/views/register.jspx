@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jsp:root xmlns:jsp="http://java.sun.com/JSP/Page"
+          xmlns:c="jakarta.tags.core"
+          xmlns:fn="jakarta.tags.functions"
+          xmlns:t="urn:jsptagdir:/WEB-INF/tags"
+          version="2.1">
+    <jsp:directive.page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"/>
+    <t:layout title="Регистрация">
+        <div class="panel narrow">
+            <h1>Регистрация</h1>
+            <c:if test="${not empty error}">
+                <div class="flash flash-error"><c:out value="${error}"/></div>
+            </c:if>
+            <form method="post" action="${ctx}/register" class="form">
+                <input type="hidden" name="csrf" value="${sessionScope.csrf}"/>
+                <label>Имя пользователя
+                    <input type="text" name="username" value="${fn:escapeXml(username)}" required="required"
+                           minlength="3" maxlength="50" autofocus="autofocus"/>
+                </label>
+                <label>Пароль (не короче 6 символов)
+                    <input type="password" name="password" required="required" minlength="6"/>
+                </label>
+                <label>Повторите пароль
+                    <input type="password" name="password2" required="required" minlength="6"/>
+                </label>
+                <button type="submit" class="btn btn-wide">Зарегистрироваться</button>
+            </form>
+            <p class="muted">Уже есть аккаунт? <a href="${ctx}/login">Войдите</a></p>
+        </div>
+    </t:layout>
+</jsp:root>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Денежная сумма в рублях: <t:money value="${x}"/> -->
+<jsp:root xmlns:jsp="http://java.sun.com/JSP/Page"
+          xmlns:fmt="jakarta.tags.fmt"
+          version="2.0">
+    <jsp:directive.tag pageEncoding="UTF-8" body-content="empty"/>
+    <jsp:directive.attribute name="value" required="true" type="java.lang.Object"/>
+    <fmt:formatNumber value="${value}" type="number" minFractionDigits="2" maxFractionDigits="2"/>
+    <jsp:text>&#160;₽</jsp:text>
+</jsp:root>
